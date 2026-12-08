@@ -1,0 +1,45 @@
+// =====================================================================
+// Paramètres PSIM - taxi-drone eVTOL "VX-8", un moteur MSAP + son rotor
+// Mêmes valeurs que simulation/simulation_evtol.py
+// À charger dans le schéma avec l'élément "Parameter File"
+// (Elements > Other > Parameter File)
+// =====================================================================
+
+// --- Machine synchrone à aimants permanents (MSAP) ---
+Rs      = 0.025        // résistance d'une phase (ohm)
+Ls      = 100e-6       // inductance synchrone, Ld = Lq (H)
+PP      = 14           // paires de pôles
+NPOLES  = 28           // nombre de pôles (champ "No. of Poles P" de PSIM)
+LAMBDA  = 0.0575       // flux des aimants (Wb)
+KE_KRPM = 146.0        // f.é.m. crête entre phases pour 1000 tr/min (V/krpm) = sqrt(3)*LAMBDA*PP*1000*2*pi/60
+KT      = 1.2075       // constante de couple 1.5*PP*LAMBDA (N.m/A)
+J_MOT   = 0.05         // inertie propre du moteur (kg.m2)
+
+// --- Rotor (hélice) = charge mécanique ---
+J_ROT   = 2.5          // inertie hélice + rotor (kg.m2)
+K2      = 0.005531     // couple aérodynamique C = K2*w^2 (w en rad/s) = CQ*rho*D^5/(2*pi)^2
+TC      = 0.5          // couple de frottement des roulements (N.m)
+
+// --- Batterie + onduleur ---
+VBAT    = 399.6        // tension nominale 108 x 3.7 V (V)
+RBAT    = 0.48         // résistance interne vue par UN moteur (8 x 0.06 ohm)
+CBUS    = 1e-3         // condensateur du bus continu (F)
+FPWM    = 20000        // fréquence de découpage (Hz)
+
+// --- Consigne de vitesse (scénario : démarrage -> stationnaire -> manœuvre -> stationnaire) ---
+N_HOVER = 1463         // vitesse en vol stationnaire (tr/min)  -> couple 129.8 N.m, 19.9 kW
+N_MAX   = 2069         // vitesse pour 2x la poussée (tr/min)  -> couple 259.6 N.m
+T_MAN   = 2.5          // début de la manœuvre (s)
+T_RET   = 3.5          // retour au stationnaire (s)
+DNDT    = 1500         // pente maximale de la consigne (tr/min par s)
+
+// --- Régulateurs PI (forme PSIM : k*(1+sT)/(sT)) ---
+// Boucles de courant id / iq : compensation du pôle électrique, bande passante 1 kHz
+WC_I    = 6283         // 2*pi*1000 (rad/s)
+KP_I    = 0.628        // Ls*WC_I (V/A)
+TI_I    = 0.004        // Ls/Rs (s)
+// Boucle de vitesse : bande passante 5 Hz, méthode de l'optimum symétrique simplifiée
+WC_W    = 31.4         // 2*pi*5 (rad/s)
+KP_W    = 65.0         // (J_ROT+J_MOT)*WC_W/KT (A par rad/s)
+TI_W    = 0.127        // 4/WC_W (s)
+IQ_MAX  = 240          // limitation du courant (A crête)

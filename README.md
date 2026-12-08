@@ -11,7 +11,7 @@ Ouvrir `presentation/index.html` dans Chrome ou Edge (double-clic). Fonctionne *
 | N | afficher les notes de l'orateur |
 
 Diapos interactives : 5 (drone 3D, glisser pour tourner), 7 (curseurs du cahier des charges),
-13 (bouton ▶ : mission simulée), 14 (bouton : panne moteur). Les graphiques Plotly réagissent au survol.
+13 (bouton ▶ : mission simulée), 14 (bouton : panne moteur), 19–20 (validation PSIM : schéma, comparaison Python/PSIM, courbes de la commande vectorielle). Les graphiques Plotly réagissent au survol.
 
 **À faire avant de présenter :** remplacer `[Nom Prénom 1]…` dans `presentation/index.html` (diapo 1).
 
@@ -21,6 +21,16 @@ python simulation/simulation_evtol.py
 ```
 Produit les figures PNG dans `figures/` (pour le rapport) et `presentation/data/sim.js` (données de la présentation).
 Tous les paramètres (masse, rotors, moteur, batterie) sont en tête du script.
+
+## Simulation PSIM (commande vectorielle d'un moteur)
+Schéma : `simulation/psim/msap_evtol.psimsch` (voir `simulation/psim/GUIDE_PSIM.md`).
+Après une nouvelle simulation PSIM (F8 puis export texte de Simview en `simulation/psim/resultats_psim.txt`,
+ou `python simulation/psim/lancer_psim.py`) :
+```
+python simulation/psim/exporter_presentation.py
+```
+Met à jour `presentation/data/psim.js` (courbes et tableau des diapos 19–20).
+Pour l'image du schéma : `presentation/img/psim_schema.jpg` (capture d'écran de PSIM).
 
 ## Contenu
 - `simulation/simulation_evtol.py` : modèle du rotor (Froude/Glauert), modèle d-q du MSAP avec défluxage,

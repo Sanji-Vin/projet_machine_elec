@@ -420,3 +420,18 @@ h1 { font-size: 5.2em; }
 .choice .ci { font-size: 2.2em; }
 .choice h3 { margin: 0 0 .2em; font-size: 1em; }
 .choice p { margin: 0; font-size: .9em; }
+
+/* --- PSIM (slides 15–16) --- */
+.c-psim { grid-template-columns: 2.05fr 1fr; }
+.psim-shot { display: flex; flex-direction: column; gap: .6em; padding: .7em; min-height: 0; }
+.psim-shot img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 10px; }
+.psim-legend { font-size: .74em; color: var(--mut); text-align: center; line-height: 1.5; }
+.psimtab { padding: .6em .9em; }
+.psimtab table { width: 100%; border-collapse: collapse; font-size: .74em; }
+.psimtab td:last-child { white-space: nowrap; }
+.psim-note { margin: 0; line-height: 1.45; }
+.psimtab th { color: var(--mut); font-weight: 600; text-align: right; padding: .35em .3em; border-bottom: 1px solid var(--line); }
+.psimtab td { padding: .45em .3em; border-bottom: 1px dashed var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+.psimtab td:first-child, .psimtab th:first-child { text-align: left; }
+.psimtab td.gr { color: var(--gr); font-weight: 700; } .psimtab td.or { color: var(--or); font-weight: 700; }
+.c-chart .stack .small-chart { flex: 1.3 1 0; }

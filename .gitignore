@@ -3,3 +3,7 @@ __pycache__/
 .vscode/
 .idea/
 Thumbs.db
+
+# Sorties brutes PSIM (volumineuses, régénérables)
+simulation/psim/*.smv
+simulation/psim/resultats_psim.txt

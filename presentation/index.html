@@ -455,6 +455,55 @@
   <aside class="notes">À t = 2 s l'onduleur du moteur 1 tombe en panne. Après détection (0,15 s), il met le moteur en court-circuit (CC) : le moteur synchrone devient une génératrice en court-circuit et freine le rotor. Les 7 autres compensent : les moteurs 4 et 6 ralentissent pour équilibrer roulis et lacet, les moteurs 3 et 7 accélèrent fortement, d'où la marge de poussée ×2. Perte d'altitude : 2 cm. Le courant de court-circuit d'un MSAP vaut environ ψ/L : point à approfondir à la séance 2.</aside>
 </section>
 
+<!-- 15. PSIM : MODÈLE -->
+<section data-speaker="5" class="slide">
+  <div class="kicker">05 — Simulations</div>
+  <h2>Validation sous PSIM</h2>
+  <div class="cols c-psim">
+    <div class="card psim-shot">
+      <img src="img/psim_schema.jpg" alt="Schéma PSIM : batterie, onduleur MLI, MSAP, capteurs et commande vectorielle">
+      <div class="psim-legend">
+        <span class="or">■ puissance</span> batterie <span data-p="VDC_NOM"></span> V → onduleur MLI 20 kHz → MSAP 28 pôles → rotor
+        &nbsp;·&nbsp; <span class="gr">■ commande</span> PI vitesse → PI i<sub>d</sub>/i<sub>q</sub> → abc/dq → MLI
+      </div>
+    </div>
+    <div class="stack">
+      <div class="chiprow">
+        <div class="chip"><div class="cv cy">1 µs</div><div class="cl">pas de calcul</div></div>
+        <div class="chip"><div class="cv or">20 kHz</div><div class="cl">MLI</div></div>
+        <div class="chip"><div class="cv gr">4,5 s</div><div class="cl">simulés</div></div>
+      </div>
+      <div class="card psimtab">
+        <table>
+          <thead><tr><th></th><th>Python</th><th>PSIM</th><th>écart</th></tr></thead>
+          <tbody id="psim-comp"></tbody>
+        </table>
+      </div>
+      <p class="small mut psim-note">Mêmes paramètres que le modèle Python, mais un modèle <b class="cy">bien plus fin</b> : 6 interrupteurs commutés, courants réels, régulateurs PI.</p>
+    </div>
+  </div>
+  <aside class="notes">Pour vérifier notre modèle Python, on a refait la chaîne de propulsion d'un moteur dans PSIM, un logiciel d'électronique de puissance. En rouge la puissance : la batterie de 400 V avec sa résistance interne, le condensateur du bus, l'onduleur à 6 IGBT commandé en MLI à 20 kHz, le moteur synchrone à 28 pôles, puis l'arbre avec un capteur de couple, un capteur de vitesse et la charge du rotor (couple en Ω²). En vert la commande vectorielle : la consigne de vitesse passe par un PI qui donne le courant i_q, deux PI imposent i_d = 0 et i_q, puis la transformation dq → abc et la comparaison avec une porteuse triangulaire. Le pas de calcul est de 1 µs. Résultat : en vol stationnaire, PSIM et Python sont d'accord à moins de 0,5 %. En manœuvre, l'écart vient d'une vraie limite physique, on le voit sur la slide suivante.</aside>
+</section>
+
+<!-- 16. PSIM : RÉSULTATS -->
+<section data-speaker="5" class="slide">
+  <div class="kicker">05 — Simulations</div>
+  <h2>PSIM : la commande vectorielle en action</h2>
+  <div class="cols c-chart">
+    <div class="card chartcard"><div class="chart" id="ch-psim"></div></div>
+    <div class="stack">
+      <div class="card chartcard small-chart"><div class="chart" id="ch-psim-ia"></div></div>
+      <div class="chiprow">
+        <div class="chip"><div class="cv cy"><span data-ps="stat.Iq" data-f="0"></span> A</div><div class="cl">i<sub>q</sub> stationnaire</div></div>
+        <div class="chip"><div class="cv gr">≈ 0</div><div class="cl">i<sub>d</sub></div></div>
+        <div class="chip hl"><div class="cv gr"><span data-ps="stat.eta" data-pct="0"></span> %</div><div class="cl">rendement</div></div>
+      </div>
+      <div class="card tight-card"><p class="small"><b class="or">Limite révélée :</b> à <span data-p="I_MAX"></span> A le couple plafonne à ≈ 290 N·m : en 1 s de manœuvre on atteint ≈ 1 900 tr/min au lieu de 2 069.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Graphique du haut : la vitesse mesurée (rouge) suit la consigne (bleu). Au démarrage et en manœuvre, elle est moins raide que la consigne : le régulateur de vitesse demande le courant maximal de 240 A (palier sur le graphique du milieu). Le couple est alors d'environ 290 N·m et il ne reste qu'une petite marge au-dessus du couple du rotor pour accélérer l'hélice de 2,5 kg·m². En stationnaire : 1463 tr/min, i_q = 108 A, couple 130 N·m, exactement comme le calcul. i_d reste à zéro (vert) : c'est le principe de la commande vectorielle, tout le courant sert à faire du couple. Au freinage, le courant i_q devient négatif : le moteur fonctionne en génératrice. À droite : les trois courants de phase en stationnaire, sinusoïdaux à 341 Hz, avec la petite ondulation due à la MLI. Bilan : 97 % de rendement onduleur + moteur dans PSIM. Conclusion pratique : pour atteindre la poussée max plus vite, il faudrait autoriser plus de courant en pointe.</aside>
+</section>
+
 <!-- 15. CONCLUSION -->
 <section data-speaker="5" class="slide">
   <div class="kicker">Synthèse</div>
@@ -483,6 +532,7 @@
 <script src="lib/three.min.js"></script>
 <script src="lib/plotly.min.js"></script>
 <script src="data/sim.js"></script>
+<script src="data/psim.js"></script>
 <script src="js/drone3d.js"></script>
 <script src="js/app.js"></script>
 </body>

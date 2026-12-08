@@ -13,6 +13,21 @@
     el.textContent = fr(v, +(el.dataset.f || 0));
   });
 
+  // ---------- résultats PSIM (data/psim.js, généré par simulation/psim/exporter_presentation.py) ----------
+  const PS = window.PSIM;
+  if (PS) {
+    document.querySelectorAll('[data-ps]').forEach(el => {
+      let v = el.dataset.ps.split('.').reduce((o, k) => o[k], PS);
+      if (el.dataset.pct) { el.textContent = fr(v * 100, +el.dataset.pct); return; }
+      el.textContent = fr(v, +(el.dataset.f || 0));
+    });
+    const tb = document.getElementById('psim-comp');
+    if (tb) tb.innerHTML = PS.comparaison.map(([nom, u, py, ps]) => {
+      const e = 100 * (ps - py) / py, ok = Math.abs(e) < 2;
+      return `<tr><td>${nom} <span class="mut">(${u})</span></td><td>${fr(py, 1)}</td><td>${fr(ps, 1)}</td><td class="${ok ? 'gr' : 'or'}">${e > 0 ? '+' : ''}${fr(e, 1)} %${ok ? ' ✔' : ''}</td></tr>`;
+    }).join('');
+  }
+
   // ---------- thème des graphiques ----------
   const AX = (title, extra = {}) => Object.assign({ title: { text: title, font: { size: 17 } }, gridcolor: 'rgba(140,170,230,.12)', zerolinecolor: 'rgba(140,170,230,.25)', linecolor: 'rgba(140,170,230,.3)', tickfont: { size: 15 } }, extra);
   const LAY = (extra) => Object.assign({
@@ -101,6 +116,46 @@
         decreasing: { marker: { color: C.or } }, increasing: { marker: { color: C.cy } }, totals: { marker: { color: C.gr } },
         hovertemplate: '%{x}<br>%{text}<extra></extra>',
       }], LAY({ xaxis: AX(''), yaxis: AX('Puissance (kW)', { range: [18.5, 21.8] }), showlegend: false, annotations: [{ x: 1, y: 1.02, xref: 'paper', yref: 'paper', xanchor: 'right', text: 'axe tronqué', showarrow: false, font: { size: 13, color: C.mut } }] }), CFG);
+    },
+    'ch-psim'(el) {
+      const L = PS.lent, t = L.t;
+      const ax = (title, dom, extra = {}) => AX(title, Object.assign({ domain: dom }, extra));
+      Plotly.newPlot(el, [
+        { x: t, y: L.N_ref, name: 'consigne n*', line: { color: C.cy, width: 2, dash: 'dash' }, hovertemplate: '%{y:.0f} tr/min<extra>n*</extra>' },
+        { x: t, y: L.N_mes, name: 'vitesse n', line: { color: C.or, width: 3 }, hovertemplate: '%{y:.0f} tr/min<extra>n</extra>' },
+        { x: t, y: L.Iq_ref, name: 'i<sub>q</sub>*', yaxis: 'y2', line: { color: C.cy, width: 2, dash: 'dash' }, hovertemplate: '%{y:.0f} A<extra>iq*</extra>' },
+        { x: t, y: L.Iq, name: 'i<sub>q</sub>', yaxis: 'y2', line: { color: C.vi, width: 3 }, hovertemplate: '%{y:.0f} A<extra>iq</extra>' },
+        { x: t, y: L.Id, name: 'i<sub>d</sub>', yaxis: 'y2', line: { color: C.gr, width: 2.5 }, hovertemplate: '%{y:.1f} A<extra>id</extra>' },
+        { x: t, y: L.Te, name: 'couple', yaxis: 'y3', line: { color: C.ye, width: 3 }, hovertemplate: '%{y:.0f} N·m<extra>couple</extra>' },
+      ], LAY({
+        margin: { l: 78, r: 24, t: 44, b: 56 }, hovermode: 'x unified',
+        legend: { bgcolor: 'rgba(0,0,0,0)', orientation: 'h', x: 0, y: 1.1, font: { size: 14 } },
+        xaxis: AX('Temps (s)', { range: [0, PS.duree], anchor: 'y3' }),
+        yaxis: ax('tr/min', [0.69, 1], { range: [0, 2300] }),
+        yaxis2: ax('A', [0.36, 0.64], { range: [-280, 280] }),
+        yaxis3: ax('N·m', [0, 0.31], { range: [-320, 320] }),
+        shapes: [[0, 1.65, C.cy], [2.5, 3.9, C.or]].map(([a, b, c]) => ({ type: 'rect', xref: 'x', yref: 'paper', x0: a, x1: b, y0: 0, y1: 1, fillcolor: c, opacity: .06, line: { width: 0 }, layer: 'below' })),
+        annotations: [
+          { x: .82, y: .715, yref: 'paper', text: 'démarrage', showarrow: false, font: { color: C.cy, size: 14 } },
+          { x: 2.1, y: .715, yref: 'paper', text: 'stationnaire', showarrow: false, font: { color: C.gr, size: 14 } },
+          { x: 3.2, y: .715, yref: 'paper', text: 'manœuvre', showarrow: false, font: { color: C.or, size: 14 } },
+          { x: 1.1, y: 240, yref: 'y2', text: 'courant limité à 240 A', showarrow: false, yanchor: 'bottom', font: { color: C.vi, size: 13 } },
+          { x: 3.75, y: -240, yref: 'y2', text: 'freinage : génératrice', showarrow: false, yanchor: 'top', font: { color: C.vi, size: 13 } },
+        ],
+      }), CFG);
+    },
+    'ch-psim-ia'(el) {
+      const z = PS.zoom;
+      Plotly.newPlot(el, [
+        { x: z.t_ms, y: z.Ia, name: 'i<sub>a</sub>', line: { color: '#ff5c7a', width: 2 } },
+        { x: z.t_ms, y: z.Ib, name: 'i<sub>b</sub>', line: { color: C.ye, width: 2 } },
+        { x: z.t_ms, y: z.Ic, name: 'i<sub>c</sub>', line: { color: C.cy, width: 2 } },
+      ], LAY({
+        margin: { l: 58, r: 14, t: 40, b: 48 },
+        legend: { bgcolor: 'rgba(0,0,0,0)', orientation: 'h', x: 0, y: 1.2, font: { size: 13 } },
+        xaxis: AX('t (ms) · stationnaire', { title: { text: `t (ms) · stationnaire, f = ${fr(PS.stat.f_e)} Hz`, font: { size: 14 } } }),
+        yaxis: AX('A', { title: { text: 'Courants de phase (A)', font: { size: 14 } } }),
+      }), CFG);
     },
   };
 
